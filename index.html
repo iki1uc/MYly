@@ -1,54 +1,30 @@
-<script>
-// NC-Träger
-const muSharp = { 
-  nc: "NC-GANZ" 
-};
+function ttt() {
+  const board = [" ", " ", " ", " ", " ", " ", " ", " ", " "];
+  let turn = "X";
 
-// Parteien (minimal)
-const parties = [
-  { id: 1, op: null },
-  { id: 2, op: null }
-];
-
-// CALC-Operator
-function CALC(input) {
-  const nc = muSharp.nc;
-
-  parties.forEach(p => {
-    p.op = { from: input, nc };
-  });
-
-  return { nc, parties };
-}
-
-// LIVE-Anmeldung für CALC
-document.addEventListener("DOMContentLoaded", () => {
-  const calcStatus = document.getElementById("calc-status");
-
-  // CALC meldet sich an → GRÜN
-  calcStatus.textContent = "bereit";
-  calcStatus.className = "state green";
-});
-</script>
-
-<!-- LIVE-MELDER BLOCK -->
-<div class="status-block">
-  <strong>CALC-00</strong><br>
-  Status: <span id="calc-status" class="state yellow">lädt…</span><br>
-  Modus: Operator aktiv (Impuls / Berechnung / EVO-Start)
-</div>
-
-<style>
-  .status-block {
-    margin-bottom: 1rem;
-    padding: 0.5rem;
-    border: 1px solid #444;
-    border-radius: 4px;
-    background: #111;
-    color: #eee;
+  function move() {
+    const free = board.map((v,i)=>v===" "?i:null).filter(v=>v!==null);
+    if (free.length === 0) return "DRAW";
+    const pick = free[Math.floor(Math.random()*free.length)];
+    board[pick] = turn;
+    turn = turn === "X" ? "O" : "X";
   }
 
-  .state.green { color: #3cb371; font-weight: bold; }   /* bereit */
-  .state.yellow { color: #ffcc00; font-weight: bold; }  /* lädt */
-  .state.red { color: #ff4444; font-weight: bold; }     /* fehler */
-</style>
+  function win(b) {
+    const L = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    for (const [a,b2,c] of L)
+      if (b[a] !== " " && b[a] === b2 && b2 === b[c]) return b[a];
+    return null;
+  }
+
+  for (let i=0;i<9;i++){
+    move();
+    const w = win(board);
+    if (w) return { board, winner:w };
+  }
+  return { board, winner:"DRAW" };
+}
