@@ -1,1 +1,114 @@
-1
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CALC – 3 Games</title>
+<style>
+  body { background:#000; color:#0ff; font-family:monospace; padding:20px; }
+  pre { font-size:14px; margin-bottom:30px; }
+</style>
+
+<script>
+// ------------------------------------------------------
+// 1. TIC TAC TOE – Selbstspiel
+// ------------------------------------------------------
+function game_ttt() {
+  const b = [" "," "," "," "," "," "," "," "," "];
+  let turn = "X";
+
+  function move() {
+    const free = b.map((v,i)=>v===" "?i:null).filter(v=>v!==null);
+    if (free.length === 0) return;
+    const pick = free[Math.floor(Math.random()*free.length)];
+    b[pick] = turn;
+    turn = turn === "X" ? "O" : "X";
+  }
+
+  function win() {
+    const L = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    for (const [a,b2,c] of L)
+      if (b[a] !== " " && b[a] === b2 && b2 === b[c]) return b[a];
+    return null;
+  }
+
+  for (let i=0;i<9;i++){
+    move();
+    const w = win();
+    if (w) return { board:b, winner:w };
+  }
+  return { board:b, winner:"DRAW" };
+}
+
+// ------------------------------------------------------
+// 2. PONG – Selbstspiel
+// ------------------------------------------------------
+function game_pong() {
+  let ball = { x:50, y:50, dx:1, dy:1 };
+  let left = 50;
+  let right = 50;
+
+  for (let i=0;i<200;i++){
+    left += Math.sign(ball.y - left);
+    right += Math.sign(ball.y - right);
+
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    if (ball.y <= 0 || ball.y >= 100) ball.dy *= -1;
+    if (ball.x <= 0 || ball.x >= 100) ball.dx *= -1;
+  }
+
+  return { ball, left, right };
+}
+
+// ------------------------------------------------------
+// 3. SCHIFFE VERSENKEN – 1 Schiff
+// ------------------------------------------------------
+function game_ship() {
+  const size = 10;
+  const ship = Math.floor(Math.random()*size);
+  let shots = 0;
+
+  while (true) {
+    const shot = Math.floor(Math.random()*size);
+    shots++;
+    if (shot === ship) return {
+      ship,
+      shots,
+      msg: "Treffer – Schiff versenkt"
+    };
+  }
+}
+
+// ------------------------------------------------------
+// RUN ALL 3
+// ------------------------------------------------------
+function runAll() {
+  const ttt = game_ttt();
+  const pong = game_pong();
+  const ship = game_ship();
+
+  return {
+    tic_tac_toe: ttt,
+    pong: pong,
+    ship: ship,
+    pulse: Math.floor(Math.random()*81) // optional CALC‑Pulse
+  };
+}
+
+window.onload = () => {
+  document.getElementById("out").textContent =
+    JSON.stringify(runAll(), null, 2);
+};
+</script>
+</head>
+
+<body>
+<h2>CALC – 3 Games (TicTacToe, Pong, Ship)</h2>
+<pre id="out"></pre>
+</body>
+</html>
