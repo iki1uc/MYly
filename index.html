@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CALC – TicTacToe</title>
+<style>
+  body { background:#000; color:#0ff; font-family:monospace; padding:20px; }
+  pre { font-size:14px; }
+</style>
+<script>
 function ttt() {
   const board = [" ", " ", " ", " ", " ", " ", " ", " ", " "];
   let turn = "X";
@@ -28,3 +38,19 @@ function ttt() {
   }
   return { board, winner:"DRAW" };
 }
+
+// --- RUN ---
+function run() {
+  const result = ttt();
+  document.getElementById("out").textContent =
+    JSON.stringify(result, null, 2);
+}
+
+window.onload = run;
+</script>
+</head>
+<body>
+<h2>CALC – TicTacToe</h2>
+<pre id="out"></pre>
+</body>
+</html>
